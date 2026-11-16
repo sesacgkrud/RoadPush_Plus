@@ -35,7 +35,7 @@
 - [x] M2-1 `configs/events.yaml` 초안 (docs/04 3절)
 - [x] M2-2 `zones.py` 구역 판정: 부호 있는 거리, margin, 우선순위, 기준선 쪽 판정 + 테스트
 - [x] M2-3 테스트 T1~T7 작성 → E1 상태 기계 구현
-- [ ] M2-4 테스트 T8~T11 작성 → E2, E1+E2 구현
+- [x] M2-4 테스트 T8~T11 작성 → E2, E1+E2 구현
 - [ ] M2-5 테스트 T12~T15 작성 → C1, min_track_age, lost 처리 구현
 - [ ] M2-6 `tracklog.py` + `scripts/run_events.py`: 추적 로그 → events.csv, counts.csv
 - [ ] M2-7 `evidence.py`: 확정 프레임 증거 이미지 + 흐림 처리

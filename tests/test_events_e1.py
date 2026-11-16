@@ -1,51 +1,12 @@
 """E1 보행자 차도 이탈 테스트 (docs/04 10절의 T1~T7 + 보충 사례).
 
-가짜 구역 그림은 conftest.py 참고. 분석 간격은 0.1초예요.
-
-각 테스트는 "대본"으로 상황을 적어요. 대본의 글자 하나 = 프레임 하나(0.1초):
-    S = 보도 한가운데,  R = 차도 한가운데,  C = 횡단보도 한가운데,
-    A = 보도와 차도의 경계선 위(애매),  . = 이 프레임에는 안 보임
+가짜 구역 그림은 conftest.py, 대본 글자의 뜻은 helpers.py 참고. 분석 간격은 0.1초예요.
 """
 
 import pytest
 
-from rp_plus.events import Detection, E1State, EventEngine
-
-DT = 0.1
-SPOTS = {
-    "S": (50, 50),
-    "R": (50, 200),
-    "C": (200, 200),
-    "A": (50, 100),
-}
-
-
-def det_at(spot: str, track_id: int = 1, cls_name: str = "person", conf: float = 0.9) -> Detection:
-    """발 위치가 SPOTS[spot]에 오도록 박스를 만들어요."""
-    x, y = SPOTS[spot]
-    return Detection(track_id=track_id, cls_name=cls_name, conf=conf, xyxy=(x - 10, y - 40, x + 10, y))
-
-
-def play(engine: EventEngine, script: str, **det_kwargs) -> list[dict]:
-    """대본대로 프레임을 넣고, 엔진이 돌려준 이벤트 변화를 모두 모아요."""
-    out = []
-    for i, spot in enumerate(script):
-        dets = [] if spot == "." else [det_at(spot, **det_kwargs)]
-        out += engine.update(frame_idx=i * 3, media_ts=round(i * DT, 3), dets=dets)
-    return out
-
-
-def confirmed(changes):
-    return [c for c in changes if c["change"] == "confirmed"]
-
-
-def ended(changes):
-    return [c for c in changes if c["change"] == "ended"]
-
-
-@pytest.fixture
-def engine(zone_map, params):
-    return EventEngine("TEST", zone_map, params)
+from helpers import DT, confirmed, det_at, ended, play
+from rp_plus.events import E1State
 
 
 # ---------- docs/04 10절 ----------

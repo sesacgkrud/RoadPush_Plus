@@ -78,6 +78,13 @@ def zone_map(zone_data):
 
 
 @pytest.fixture
+def engine(zone_map, params):
+    from rp_plus.events import EventEngine
+
+    return EventEngine("TEST", zone_map, params)
+
+
+@pytest.fixture
 def zone_file(tmp_path, zone_data):
     path = tmp_path / "TEST.json"
     path.write_text(json.dumps(zone_data), encoding="utf-8")
