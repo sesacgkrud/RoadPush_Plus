@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# 원본 데이터·파생물 (커밋하지 않음, docs/07)
+data/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# 모델 가중치
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Ultralytics 실행 산출물
+runs/
+
+# 흐림 처리 전 이미지가 섞이지 않게: 증거 이미지는 blur_ 접두사만 허용
+results/evidence/*
+!results/evidence/blur_*
+!results/evidence/.gitkeep
+
+# 비밀 정보
+.env
+*.token
