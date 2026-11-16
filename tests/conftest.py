@@ -41,6 +41,31 @@ FAKE_ZONES = {
 }
 
 
+# 테스트의 기대값(예: "진입 + 0.6초에 확정")은 docs/04 3절의 초안 값을 기준으로 해요.
+# configs/events.yaml 을 나중에 조정해도 테스트가 흔들리지 않게 여기에 따로 고정해 둬요.
+TEST_PARAMS = {
+    "margin_px": 8,
+    "min_conf": 0.35,
+    "min_track_age_sec": 0.5,
+    "lost_sec": 1.0,
+    "e1_confirm_sec": 0.6,
+    "e1_end_sec": 0.6,
+    "e1_cooldown_sec": 3.0,
+    "e2_dwell_sec": 10.0,
+    "e2_end_gap_sec": 2.0,
+    "e2_still_px": None,
+    "link_max_dist_px": None,
+    "c1_margin_px": 8,
+    "c1_reverse_ignore_sec": 2.0,
+    "e3_min_dist_px": 80,
+}
+
+
+@pytest.fixture
+def params():
+    return dict(TEST_PARAMS)
+
+
 @pytest.fixture
 def zone_data():
     """고쳐 써도 다른 테스트에 영향이 없는 구역 dict 사본."""
