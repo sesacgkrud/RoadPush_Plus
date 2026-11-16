@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# src/ 아래의 rp_plus 패키지를 설치 없이 테스트에서 import할 수 있게 해요.
+pythonpath = ["src"]
+testpaths = ["tests"]
