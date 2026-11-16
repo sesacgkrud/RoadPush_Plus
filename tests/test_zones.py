@@ -115,6 +115,17 @@ def test_line_side_on_slanted_line(zone_data):
     assert zm.line_side("D", (20, 80), MARGIN) == -1
 
 
+@pytest.mark.parametrize("point", [(230, 150), (170, 150), (230, -20)])
+def test_line_side_beyond_segment_ends_is_zero(zone_map, point):
+    # L1은 y 0~100 구간의 선분. 그 끝을 넘어선 곳(차도 등)은 선의 연장선 옆이라도 판단하지 않아요.
+    assert zone_map.line_side("L1", point, MARGIN) == 0
+
+
+def test_line_side_at_segment_end_still_counts(zone_map):
+    assert zone_map.line_side("L1", (230, 100), MARGIN) == 1
+    assert zone_map.line_side("L1", (230, 0), MARGIN) == 1
+
+
 def test_unknown_line_name_raises(zone_map):
     with pytest.raises(KeyError):
         zone_map.line_side("NOPE", (0, 0), MARGIN)

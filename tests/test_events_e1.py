@@ -49,7 +49,10 @@ def test_t5_standing_on_boundary_does_not_flicker(engine):
         changes = engine.update(i * 3, round(i * DT, 3), [det_at(spot)])
         assert changes == []
         states.append(engine.e1_state(1))
-    assert set(states) == {E1State.SIDEWALK}
+    # 0.0~0.4초는 관찰 기간(min_track_age)이고 0.5초 프레임은 애매(A)라서 여기까지는 미정.
+    # 0.6초에 처음 보도로 판정된 뒤로는 애매가 끼어도 계속 보도예요.
+    assert set(states[:6]) == {E1State.UNKNOWN}
+    assert set(states[6:]) == {E1State.SIDEWALK}
 
 
 def test_t6_second_step_within_cooldown_is_not_a_new_e1(engine):

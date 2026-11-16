@@ -6,7 +6,11 @@
     R = 차도 왼쪽 한가운데      Q = 차도 오른쪽 한가운데
     C = 횡단보도 한가운데
     A = 보도와 차도의 경계선 위(애매)
+    L = 보도 위, 기준선 L1(x=200)에서 3px 떨어진 곳(선에 너무 가까움)
     . = 이 프레임에는 안 보임
+
+기준선 L1은 보도 한가운데(x=200)를 세로로 지나고 동쪽이 +예요.
+그래서 S(왼쪽)는 − 쪽, U(오른쪽)는 + 쪽이에요.
 
 가짜 구역 그림은 conftest.py 참고.
 """
@@ -21,6 +25,7 @@ SPOTS = {
     "Q": (350, 200),
     "C": (200, 200),
     "A": (50, 100),
+    "L": (203, 50),
 }
 
 
@@ -59,6 +64,11 @@ def play(engine: EventEngine, script: str, cls_name: str = "person", conf: float
 
 def confirmed(changes, type_=None):
     return [c for c in changes if c["change"] == "confirmed" and type_ in (None, c["type"])]
+
+
+def counted(changes):
+    """C1 통행량 기록만 골라요."""
+    return [c for c in changes if c["change"] == "counted"]
 
 
 def ended(changes, type_=None):

@@ -59,12 +59,22 @@ class Zone:
 class Line:
     name: str
     p1: Point
+    p2: Point
     positive: str   # +1 쪽이 어느 방향인지 ("east" 등)
     normal: Point   # 선에 수직이고 +1 쪽을 향하는 길이 1짜리 벡터
 
     def signed_distance(self, point: Point) -> float:
         """선(양쪽으로 끝없이 늘인 직선)에서 +쪽으로 떨어진 거리. 반대쪽이면 음수."""
         return (point[0] - self.p1[0]) * self.normal[0] + (point[1] - self.p1[1]) * self.normal[1]
+
+    def beside_segment(self, point: Point) -> bool:
+        """점이 선분 p1~p2의 "옆"에 있는지 (선분 양 끝을 넘어서지 않았는지).
+
+        점을 선 위로 수직으로 내렸을 때 그 자리가 p1과 p2 사이면 True예요.
+        """
+        dx, dy = self.p2[0] - self.p1[0], self.p2[1] - self.p1[1]
+        t = ((point[0] - self.p1[0]) * dx + (point[1] - self.p1[1]) * dy) / (dx * dx + dy * dy)
+        return 0.0 <= t <= 1.0
 
 
 class ZoneMap:
@@ -129,9 +139,13 @@ class ZoneMap:
     def line_side(self, line_name: str, point: Point, margin_px: float) -> int:
         """점이 기준선의 어느 쪽인지: +1 / -1 / 0(선에서 margin_px 안이라 판단 보류).
 
-        선분의 양 끝을 넘어선 곳도 같은 직선의 연장으로 보고 판정해요.
+        선분의 양 끝을 넘어선 곳에 있는 점도 0이에요. 보도 위에 그은 기준선의 연장선을
+        차도에서 지나간 사람까지 통행량으로 세지 않기 위해서예요.
         """
-        dist = self.lines[line_name].signed_distance(point)
+        line = self.lines[line_name]
+        if not line.beside_segment(point):
+            return 0
+        dist = line.signed_distance(point)
         if dist >= margin_px:
             return 1
         if dist <= -margin_px:
@@ -169,7 +183,7 @@ def _parse_line(raw: dict) -> Line:
         raise ValueError(f"기준선 '{name}': 선이 positive 방향({positive})과 나란해서 어느 쪽이 +인지 정할 수 없어요")
     if toward < 0:
         nx, ny = -nx, -ny
-    return Line(name=name, p1=p1, positive=positive, normal=(nx, ny))
+    return Line(name=name, p1=p1, p2=p2, positive=positive, normal=(nx, ny))
 
 
 def _check_unique(names: list[str], what: str) -> None:
