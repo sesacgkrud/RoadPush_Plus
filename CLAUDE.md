@@ -48,7 +48,7 @@
 
 이 프로젝트에는 수업(GPU 다중 영상 추론 과정)에서 배우지 않은 기술도 들어가요. 문서와 README에서는 그런 기술을 "직접 새로 익힌 것"으로 따로 표시해요. 현재 목록:
 - `cv2.pointPolygonTest` 기반 다각형 구역 판정
-- batch 탐지 결과를 Stream별 ByteTrack 추적기에 나눠 넣기
+- batch 탐지 결과를 Stream별 ByteTrack 추적기에 나눠 넣기 (`tracking.py`, Ultralytics 내부 BYTETracker 직접 사용 — D-007)
 - WSL2 환경 구성, 노트북 GPU 측정 조건 고정(전원·성능 모드·클럭/온도 기록)
 - (선택) TensorRT export, 얼굴 흐림 처리, Streamlit 대시보드(5주차에 배우지 않았다면)
 

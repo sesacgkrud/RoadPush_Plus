@@ -48,8 +48,8 @@
 
 - [x] M3-1 `bench/timer.py`, `bench/env.py`, `bench/gpu_sampler.py` (쉼표 확인)
 - [ ] M3-2 `pipeline/baseline.py`: round-robin + Stream별 모델 객체 `model.track`
-- [ ] M3-3 Stream별 추적기 1안/2안 조사 → 선택 → DECISIONS.md
-- [ ] M3-4 `tracking.py`: StreamTrackers (frame_rate = 분석 FPS, 클래스 필터)
+- [x] M3-3 Stream별 추적기 1안/2안 조사 → 선택 → DECISIONS.md
+- [x] M3-4 `tracking.py`: StreamTrackers (frame_rate = 분석 FPS, 클래스 필터)
 - [ ] M3-5 `pipeline/batched.py`: Reader 스레드 → Queue → Batch Builder → predict → 결과 나누기 → 추적기 → EventEngine
 - [ ] M3-6 프레임별 시각 기록(읽기, 꺼냄, 추론 끝, 이벤트 끝)과 디코딩 시간
 - [ ] M3-7 `scripts/run_experiment.py`: 설정 파일 → 반복 실행 → 결과 CSV + 환경 JSON

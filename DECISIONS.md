@@ -39,9 +39,18 @@
 - 결정: 이벤트 엔진은 추적 로그만으로 동작하는 순수 Python 모듈. 시간 규칙은 초 단위. 구역은 카메라마다 직접 그린 다각형. 규칙 값은 조정 구간에서만 조정.
 - 이유: GPU 없이 개발 가능, stride를 바꿔도 같은 뜻 유지, 수업 3-4의 "결과 보고 기준선 고르기" 실수 방지.
 
-## D-007 Stream별 추적기 구현 방식 · 상태: 보류 (M3-3에서 결정)
+## D-007 Stream별 추적기 구현 방식 (2026-11-16) · 상태: 결정
+- 배경: batch로 탐지한 결과를 Stream마다 따로 추적해야 함. `model.track`은 모델 객체 안에 추적기를 하나만 들고 있음.
 - 선택지: 1안 Ultralytics 내부 BYTETracker 직접 생성 / 2안 supervision ByteTrack / 3안 Stream별 model.track 유지
-- 결정: (M3에서 조사 후 기록)
+- 조사 (M3-3, RTX 4060, ultralytics 8.4.215, 샘플 사진에서 창을 옮겨 만든 가짜 영상 2개 × 40프레임):
+  - 1안: "Stream별 model.track"과 "predict 한 번(batch 2) + Stream별 BYTETracker"의 프레임별 ID가 40/40 모두 일치.
+  - 탐지만 비교하면 batch 1과 batch 2의 좌표 차이는 최대 약 1.3px. 탐지 개수는 모든 프레임에서 같음.
+  - 추적기가 돌려주는 박스는 화면 밖으로 나갈 수 있고, model.track은 이를 화면 안으로 잘라서 줌. 자르지 않으면 좌표가 최대 약 41px 달랐음 → 1안에서도 똑같이 자름.
+  - 2안: supervision 0.31.7에는 추적기 모듈이 없음. 대체는 Roboflow `trackers` 2.7.0 (Apache-2.0)의 `ByteTrackTracker`인데, 구현과 인자가 달라 Baseline과 ID가 같게 나오지 않고 의존성(supervision, scipy 등)이 늘어남.
+- 결정: **1안**. `src/rp_plus/tracking.py`의 `StreamTrackers`가 Stream마다 `ultralytics.trackers.byte_tracker.BYTETracker`를 만들어 관리.
+- 이유: Baseline과 같은 추적 코드라 정합성(X0) 비교가 깨끗하고, 새 의존성이 없음.
+- 위험과 대응: Ultralytics 내부 API라 버전이 바뀌면 깨질 수 있음. 버전은 `requirements.lock.txt`로 고정하고, 올릴 때는 `pytest -m gpu`의 두 경로 ID 일치 테스트로 확인. 막히면 3안으로 물러남.
+- 한계: 위 확인은 사진 한 장으로 만든 짧은 가짜 영상 기준. 실제 거리 영상 4개에서의 정합성은 X0(M3-10, M4-1)에서 다시 봄.
 
 ## D-008 개발·측정 장비를 RTX 4060 노트북으로 (2026-11-16) · 상태: 결정
 - 배경: 개발 장비가 MSI Katana 17 (i7-13620H, RAM 32GB, RTX 4060 Laptop GPU 8GB, Windows 11)로 정해짐. D-004(Mac + Kaggle T4)를 대체.
