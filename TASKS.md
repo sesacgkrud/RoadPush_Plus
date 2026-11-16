@@ -78,7 +78,7 @@
 ## M5 평가·마무리 (제안 12/21~27, 12h)
 
 - [ ] M5-1 정답 목록 완성 (평가 구간)
-- [ ] M5-2 `eval/score.py` + `scripts/evaluate.py` → 평가 구간 점수 1회 계산
+- [ ] M5-2 `eval/score.py` + `scripts/evaluate.py` → 평가 구간 점수 1회 계산 — 도구 완료(가짜 정답으로 테스트), 실제 점수 계산이 남음
 - [ ] M5-3 실패 사례 원인 분류 → docs/failure_cases.md
 - [ ] M5-4 그래프 (docs/05 8절) → results/figures/
 - [ ] M5-5 `app/dashboard.py`: 결과 영상 + 이벤트 목록 + 성능 차트 (저장된 결과만 읽음)

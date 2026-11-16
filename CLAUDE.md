@@ -70,7 +70,8 @@ pytest -q -m gpu                                       # GPU 테스트 (실제 Y
 python scripts/make_tracklog.py --stream S01           # 추적 로그
 python scripts/draw_zones.py --stream S01              # 구역 미리보기
 python scripts/run_events.py --stream S01              # 이벤트 판정
-python scripts/evaluate.py --split eval                # 품질 평가
+python scripts/evaluate.py --split tune                # 품질 평가 (조정 구간, 여러 번 가능)
+python scripts/evaluate.py --split eval                # 품질 평가 (평가 구간, 마지막에 한 번만)
 python scripts/run_experiment.py --config configs/experiments/B0.yaml  # 성능 실험 (GPU)
 python scripts/compare_consistency.py --a X0_baseline --b X0_batched      # X0 정합성 비교
 streamlit run app/dashboard.py                         # 대시보드

@@ -115,6 +115,12 @@ def load_experiment(path) -> ExperimentConfig:
         raise ValueError(f"{path}: 모르는 설정이에요 (오타일 수 있어요): {', '.join(unknown)}")
     if raw["pipeline"] not in ("baseline", "batched"):
         raise ValueError(f"{path}: pipeline은 baseline 또는 batched여야 해요 (받은 값: {raw['pipeline']!r})")
+    # 설정 파일에 적을 수는 있지만 파이프라인이 아직 처리하지 못하는 값: 조용히 무시하지 않고 멈춰요.
+    # (적어 놓은 대로 돌았다고 믿고 결과를 기록하는 일을 막기 위해서예요.)
+    if raw.get("engine", "pytorch") != "pytorch":
+        raise ValueError(f"{path}: engine: {raw['engine']}는 아직 지원하지 않아요 (지금은 pytorch만, TensorRT는 X5a에서 추가)")
+    if raw.get("save_video", False):
+        raise ValueError(f"{path}: save_video: true는 아직 지원하지 않아요 (결과 영상은 M4-9에서 추가)")
     tracker = str(raw["tracker"])
     if not tracker.endswith((".yaml", ".yml")):
         tracker = f"configs/trackers/{tracker}.yaml"      # "bytetrack"처럼 이름만 적어도 돼요

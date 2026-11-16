@@ -140,3 +140,18 @@
 - 확인한 것 (ultralytics 8.4.215, `cfg/default.yaml`): `quantize`가 `half`·`int8`을 대체. predict에서는 `16`/`fp16`이 FP16, `32`/`fp32`/없음이 FP32.
 - 결정: 실험 설정 파일의 키는 `half: true/false` 그대로 두고(문서·결과 CSV의 열 이름과 맞춤), Ultralytics에 넘길 때만 `quantize=16`으로 바꿈 (`pipeline/common.py`의 `precision_kwargs`).
 - 영향: X2 실험 기록에는 "half=true → quantize=16"이라고 적음. TensorRT export(X5a)의 인자도 같은 방식으로 바뀌었을 수 있으니 그때 소스를 다시 확인.
+
+## D-014 품질 평가 도구의 세부 규칙 (2026-11-16) · 상태: 결정 (정답 목록을 만들 때 재확인)
+- 배경: M5-2(`eval/gt.py`, `eval/score.py`, `eval/run.py`, `scripts/evaluate.py`)를 영상보다 먼저 만들면서 docs/06이 정하지 않은 부분을 정함.
+- 결정:
+  - 정답 목록에 type `C1_WINDOW`(ts = 시작, end_ts = 끝)를 추가. C1은 정해 둔 구간에서만 세므로, 어느 구간을 셌는지 있어야 엔진 개수와 비교할 수 있음. 구간이 없으면 C1은 채점하지 않음.
+  - "애매" 정답: note에 "애매"가 들어 있으면 평가에서 뺌. 놓쳐도 누락이 아니고, 엔진이 그 근처(허용 오차 안)에서 잡은 이벤트도 맞음·오탐 어느 쪽으로도 세지 않음. 확실한 정답과 먼저 짝지은 뒤 남은 이벤트에만 적용.
+  - 구간(split): 엔진 이벤트는 start_ts, 정답은 ts가 그 구간에 속한 것만 사용.
+  - E1E2 행은 E1의 연결 기록이라 따로 채점하지 않음.
+  - 합계 줄의 정밀도·재현율은 Stream별 비율의 평균이 아니라 합친 개수로 계산.
+  - 0으로 나눌 수 없는 비율은 0이 아니라 빈 값.
+  - C1은 방향별로 합쳐서 셈 (기준선이 Stream에 여러 개여도 구분하지 않음).
+  - 허용 오차 2초는 `configs/eval.yaml`의 `match_tolerance_sec`.
+  - 평가 구간(`--split eval`) 결과가 이미 있으면 덮어쓰지 않고 멈춤. `--overwrite`를 줘야 다시 계산.
+  - 출력: `results/events/<split>_summary.csv`, `_matches.csv`(사건별 판정), `_c1.csv`, `_meta.json`.
+- 이유: 평가 구간 점수를 여러 번 보며 값을 고르는 실수를 도구 차원에서 한 번 더 막고, 사건별 판정 파일로 실패 사례 분석(M5-3)을 바로 시작할 수 있게 하려는 것.

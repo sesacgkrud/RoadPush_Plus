@@ -63,6 +63,14 @@ def test_unknown_pipeline_is_reported(tmp_path):
         load_experiment(write(tmp_path, X1_YAML.replace("pipeline: batched", "pipeline: turbo")))
 
 
+def test_settings_not_supported_yet_are_rejected_not_ignored(tmp_path):
+    # 적어 놓은 설정이 조용히 무시되면, 그 설정으로 돌았다고 믿고 결과를 기록하게 돼요.
+    with pytest.raises(ValueError, match="engine"):
+        load_experiment(write(tmp_path, X1_YAML.replace("engine: pytorch", "engine: tensorrt")))
+    with pytest.raises(ValueError, match="save_video"):
+        load_experiment(write(tmp_path, X1_YAML.replace("save_video: false", "save_video: true")))
+
+
 def test_every_experiment_file_in_repo_is_valid():
     from pathlib import Path
 
