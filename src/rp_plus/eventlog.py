@@ -19,10 +19,12 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import yaml
 
-from rp_plus.bench.env import git_state
+from rp_plus.bench.env import REPO, git_state
 from rp_plus.config import load_event_params
 from rp_plus.events import EventEngine
+from rp_plus.evidence import make_evidence
 from rp_plus.tracklog import iter_frames
 from rp_plus.zones import ZoneMap
 
@@ -62,13 +64,17 @@ def write_counts_csv(path, counts: list[dict]) -> None:
     _write_csv(path, COUNT_COLUMNS, counts)
 
 
-def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir) -> dict:
+def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir,
+               video_path=None, evidence_dir=None, evidence_config=None) -> dict:
     """Stream 하나의 추적 로그를 이벤트 엔진에 넣고 결과 파일 세 개를 만들어요.
 
     만드는 파일 (out_dir 아래):
     - <stream_id>.csv         이벤트 (E1, E2, E1E2)
     - <stream_id>.counts.csv  통행량 (C1)
     - <stream_id>.meta.json   실행 조건 (규칙 값, git commit, 라이브러리 버전)
+
+    video_path, evidence_dir, evidence_config를 모두 주면 이벤트마다 흐림 처리한 증거 이미지도
+    만들어 evidence 열에 경로를 적어요 (영상이 있어야 해요).
 
     실행 조건 요약(dict)을 돌려줘요.
     """
@@ -77,7 +83,8 @@ def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir) -
     frames_path = tracklog_dir / f"{stream_id}.frames.csv"
 
     params = load_event_params(params_path)
-    engine = EventEngine(stream_id, ZoneMap.load(zones_path), params)
+    zone_map = ZoneMap.load(zones_path)
+    engine = EventEngine(stream_id, zone_map, params)
     log = EventLog()
 
     n_frames = 0
@@ -90,12 +97,22 @@ def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir) -
     if last_ts is not None:
         log.add(engine.finish(last_ts))
 
+    events = log.events
+    n_evidence = None
+    if video_path is not None and evidence_dir is not None and evidence_config is not None:
+        with Path(evidence_config).open(encoding="utf-8") as f:
+            evidence_cfg = yaml.safe_load(f)
+        n_evidence = make_evidence(events, video_path, tracklog_path, frames_path, zone_map,
+                                   evidence_dir, evidence_cfg, repo=REPO)
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_events_csv(out_dir / f"{stream_id}.csv", log.events)
+    write_events_csv(out_dir / f"{stream_id}.csv", events)
     write_counts_csv(out_dir / f"{stream_id}.counts.csv", log.counts)
 
     commit, dirty = git_state()
     meta = {
+        "n_evidence": n_evidence,
+        "evidence_config": None if n_evidence is None else str(evidence_config),
         "stream_id": stream_id,
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "tracklog_file": str(tracklog_path),
@@ -107,7 +124,7 @@ def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir) -
         "n_frames": n_frames,
         "first_ts": first_ts,
         "last_ts": last_ts,
-        "n_events": dict(Counter(e["type"] for e in log.events)),
+        "n_events": dict(Counter(e["type"] for e in events)),
         "n_counts": len(log.counts),
         "git_commit": commit,
         "git_dirty": dirty,

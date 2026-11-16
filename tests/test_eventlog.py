@@ -135,6 +135,48 @@ def test_event_log_keeps_one_row_per_event():
     assert "change" not in log.events[0]
 
 
+# ---------- 증거 이미지까지 (M2-7) ----------
+
+@pytest.fixture
+def fake_video(tmp_path):
+    """가짜 추적 로그와 프레임 번호가 맞는 400x300 잡음 영상 (390프레임)."""
+    import cv2
+    import numpy as np
+
+    path = tmp_path / "TEST.mp4"
+    rng = np.random.default_rng(0)
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 30.0, (400, 300))
+    for _ in range(390):
+        writer.write(rng.integers(0, 256, size=(300, 400, 3), dtype=np.uint8))
+    writer.release()
+    return path
+
+
+def test_run_events_with_evidence_images(tmp_path, inputs, fake_video):
+    import cv2
+
+    log_dir, zones_path, params_path = inputs
+    out_dir, evidence_dir = tmp_path / "out", tmp_path / "evidence"
+    meta = run_events("TEST", log_dir, zones_path, params_path, out_dir, video_path=fake_video,
+                      evidence_dir=evidence_dir, evidence_config=REPO / "configs" / "evidence.yaml")
+
+    e2, e1, link = read_csv(out_dir / "TEST.csv")
+    # E2와 E1은 각자 그림이 있고, E1E2는 같은 순간의 E1 그림을 가리켜요.
+    assert Path(e2["evidence"]).name == "blur_TEST-E2-0001.jpg"
+    assert Path(e1["evidence"]).name == "blur_TEST-E1-0001.jpg"
+    assert link["evidence"] == e1["evidence"]
+    assert meta["n_evidence"] == 2
+    assert sorted(p.name for p in evidence_dir.iterdir()) == ["blur_TEST-E1-0001.jpg", "blur_TEST-E2-0001.jpg"]
+    assert cv2.imread(str(evidence_dir / "blur_TEST-E1-0001.jpg")).shape == (300, 400, 3)
+
+
+def test_without_video_evidence_column_stays_empty(tmp_path, inputs):
+    log_dir, zones_path, params_path = inputs
+    meta = run_events("TEST", log_dir, zones_path, params_path, tmp_path / "out")
+    assert all(e["evidence"] == "" for e in read_csv(tmp_path / "out" / "TEST.csv"))
+    assert meta["n_evidence"] is None
+
+
 def test_script_runs_from_command_line(tmp_path, inputs):
     log_dir, zones_path, params_path = inputs
     out_dir = tmp_path / "out"

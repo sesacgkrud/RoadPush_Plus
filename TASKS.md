@@ -38,7 +38,7 @@
 - [x] M2-4 테스트 T8~T11 작성 → E2, E1+E2 구현
 - [x] M2-5 테스트 T12~T15 작성 → C1, min_track_age, lost 처리 구현
 - [x] M2-6 `tracklog.py` + `scripts/run_events.py`: 추적 로그 → events.csv, counts.csv
-- [ ] M2-7 `evidence.py`: 확정 프레임 증거 이미지 + 흐림 처리
+- [x] M2-7 `evidence.py`: 확정 프레임 증거 이미지 + 흐림 처리 — 가짜 영상과 샘플 사진으로 확인, 실제 영상 적용은 M1 이후
 - [ ] M2-8 정답 목록 시작 (조정 구간부터): `labels/gt/S0x.csv`
 - [ ] M2-9 조정 구간에서 규칙 값 1차 조정 (바꾼 값과 이유를 DECISIONS.md에)
 

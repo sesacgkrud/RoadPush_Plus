@@ -247,14 +247,17 @@ def draw_grid(image: np.ndarray, step: int = 100) -> np.ndarray:
 
 def _put_text(image: np.ndarray, text: str, org: tuple[int, int], color, scale: float = 0.5,
               center: bool = False) -> None:
-    """검은 테두리를 두른 글자. 밝은 배경에서도 읽히게 하려는 거예요. (한글은 그려지지 않아요)
+    """검은 바탕 상자 위에 쓴 글자. 밝은 배경에서도 읽히게 하려는 거예요. (한글은 그려지지 않아요)
 
     center=True면 org가 글자의 가운데가 되게 그려요.
+
+    확인한 버전: opencv-python 5.0.0 — 굵기를 바꾸면 글자 폭도 달라져서, 굵은 검은 글자 위에
+    얇은 색 글자를 겹치는 "테두리" 방식은 어긋나 보여요. 그래서 바탕 상자를 써요.
     """
+    (w, h), baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
     if center:
-        (w, h), _baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
         org = (org[0] - w // 2, org[1] + h // 2)
-    cv2.putText(image, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), 3, cv2.LINE_AA)
+    cv2.rectangle(image, (org[0] - 2, org[1] - h - 2), (org[0] + w + 2, org[1] + baseline + 1), (0, 0, 0), -1)
     cv2.putText(image, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
 
 

@@ -83,6 +83,24 @@ def test_clip_longer_than_video_stops_at_video_end(video_path):
     assert [idx for idx, _ts, _frame in out] == list(range(60, 90, 3))
 
 
+# ---------- 정해진 프레임만 꺼내기 ----------
+
+def test_read_frames_at_returns_exactly_those_frames(video_path):
+    from rp_plus.video import read_frames_at
+
+    frames = read_frames_at(video_path, [45, 0, 89, 45])
+    assert sorted(frames) == [0, 45, 89]
+    for idx, frame in frames.items():
+        assert abs(float(frame.mean()) - idx * 2) < 4      # 밝기 = 프레임 번호 × 2
+
+
+def test_read_frames_at_skips_frames_beyond_video_end(video_path):
+    from rp_plus.video import read_frames_at
+
+    assert sorted(read_frames_at(video_path, [10, 500])) == [10]
+    assert read_frames_at(video_path, []) == {}
+
+
 # ---------- streams.yaml ----------
 
 STREAMS_YAML = """

@@ -96,6 +96,33 @@ def iter_analysis_frames(path, stride: int, clip: tuple[float, float] | None = N
         cap.release()
 
 
+def read_frames_at(path, frame_indices) -> dict[int, np.ndarray]:
+    """정해진 프레임 번호의 이미지만 꺼내 {frame_idx: 이미지}로 돌려줘요 (증거 이미지용).
+
+    영상 끝을 넘어선 번호는 결과에 없어요.
+    위치를 바로 옮기는 방법(cap.set) 대신 처음부터 grab()으로 넘기며 찾아요.
+    조금 느리지만, 탐지 박스와 프레임이 한 장이라도 어긋나면 증거 이미지가 틀리기 때문이에요.
+    """
+    wanted = sorted(set(int(i) for i in frame_indices))
+    found: dict[int, np.ndarray] = {}
+    if not wanted:
+        return found
+    cap = _open(path)
+    try:
+        frame_idx = 0
+        for target in wanted:
+            while frame_idx <= target:
+                if not cap.grab():
+                    return found
+                frame_idx += 1
+            ok, frame = cap.retrieve()       # 방금 grab한 프레임 = target
+            if ok:
+                found[target] = frame
+        return found
+    finally:
+        cap.release()
+
+
 def _open(path) -> cv2.VideoCapture:
     if not Path(path).is_file():
         raise FileNotFoundError(f"영상 파일이 없어요: {path}")
