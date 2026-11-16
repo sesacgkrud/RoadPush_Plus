@@ -1,3 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rp_plus"
+version = "0.1.0"
+description = "다중 거리 영상에서 보행안전 이벤트를 찾아내는 GPU 추론 엔진"
+requires-python = ">=3.12"
+# 라이브러리 목록은 requirements.txt, 설치된 정확한 버전은 requirements.lock.txt 에 있어요.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 # src/ 아래의 rp_plus 패키지를 설치 없이 테스트에서 import할 수 있게 해요.
 pythonpath = ["src"]
