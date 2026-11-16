@@ -8,8 +8,8 @@
 
 ## M0 준비 (제안 11/27, 2h)
 
-- [ ] M0-1 개인 계정에 **private** 저장소 `RP_Plus` 생성, 이 문서 세트 커밋·push
-- [ ] M0-2 GitHub에서 LICENSE 추가 (AGPL-3.0)
+- [x] M0-1 개인 계정에 **private** 저장소 `RP_Plus` 생성, 이 문서 세트 커밋·push
+- [x] M0-2 GitHub에서 LICENSE 추가 (AGPL-3.0)
 - [ ] M0-3 Windows NVIDIA 드라이버 최신화, WSL2 Ubuntu 24.04 설치, `.wslconfig` 메모리 24GB (docs/03 3.1) — WSL·`.wslconfig` 완료, 드라이버 최신 여부 확인만 남음 (현재 616.92)
 - [x] M0-4 WSL 안에 Python 3.12 가상환경, CUDA PyTorch + requirements 설치, `requirements.lock.txt` 저장 (docs/03 3.2)
 - [x] M0-5 `nvidia-smi` 질의 항목(클럭·온도·전력) 중 WSL에서 N/A인 것 확인 → DECISIONS.md
