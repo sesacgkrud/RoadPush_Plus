@@ -74,5 +74,6 @@ python scripts/evaluate.py --split tune                # 품질 평가 (조정 �
 python scripts/evaluate.py --split eval                # 품질 평가 (평가 구간, 마지막에 한 번만)
 python scripts/run_experiment.py --config configs/experiments/B0.yaml  # 성능 실험 (GPU)
 python scripts/compare_consistency.py --a X0_baseline --b X0_batched      # X0 정합성 비교
+python scripts/render_video.py --stream S01            # 결과 영상 (흐림 처리, data/renders/)
 streamlit run app/dashboard.py                         # 대시보드
 ```

@@ -103,22 +103,28 @@ def read_frames_at(path, frame_indices) -> dict[int, np.ndarray]:
     위치를 바로 옮기는 방법(cap.set) 대신 처음부터 grab()으로 넘기며 찾아요.
     조금 느리지만, 탐지 박스와 프레임이 한 장이라도 어긋나면 증거 이미지가 틀리기 때문이에요.
     """
+    return dict(iter_frames_at(path, frame_indices))
+
+
+def iter_frames_at(path, frame_indices) -> Iterator[tuple[int, np.ndarray]]:
+    """정해진 프레임 번호의 이미지를 번호 순서대로 하나씩 (frame_idx, 이미지)로 돌려줘요.
+
+    read_frames_at과 같지만 한 장씩 넘겨줘서, 결과 영상처럼 프레임이 많을 때 메모리를 아껴요.
+    """
     wanted = sorted(set(int(i) for i in frame_indices))
-    found: dict[int, np.ndarray] = {}
     if not wanted:
-        return found
+        return
     cap = _open(path)
     try:
         frame_idx = 0
         for target in wanted:
             while frame_idx <= target:
                 if not cap.grab():
-                    return found
+                    return
                 frame_idx += 1
             ok, frame = cap.retrieve()       # 방금 grab한 프레임 = target
             if ok:
-                found[target] = frame
-        return found
+                yield target, frame
     finally:
         cap.release()
 
