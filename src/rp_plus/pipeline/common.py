@@ -131,6 +131,15 @@ def build_engines(exp: ExperimentConfig, repo, params: dict | None) -> dict[str,
     return {sid: EventEngine(sid, ZoneMap.load(zones_dir / f"{sid}.json"), params) for sid in exp.streams}
 
 
+def precision_kwargs(half: bool) -> dict:
+    """우리 설정의 half(FP16 여부)를 Ultralytics가 받는 인자로 바꿔요.
+
+    확인한 버전: ultralytics 8.4.215 — `half=` 인자는 폐기 예정이라 경고가 나오고,
+    대신 `quantize=16`(FP16)을 써요. FP32는 아무것도 넘기지 않으면 돼요.
+    """
+    return {"quantize": 16} if half else {}
+
+
 def track_result_to_detections(result) -> list[Detection]:
     """model.track()의 결과(Results 한 개)를 Detection 목록으로 바꿔요.
 

@@ -22,10 +22,10 @@ def make_exp(pipeline: str, **overrides) -> ExperimentConfig:
     return ExperimentConfig(**values)
 
 
-def check_run(result, n_streams=2, frames_per_stream=40, warmup=5):
-    # 분석 프레임 40장 × 2 Stream 중 warm-up 5바퀴(10장)를 뺀 70장이 측정 구간이에요.
+def check_run(result, n_streams=2, frames_per_stream=40, warmup_frames=10):
+    # 분석 프레임 40장 × 2 Stream 중 warm-up 5 batch(batch 2면 10장)를 뺀 나머지가 측정 구간이에요.
     assert len(result.records) == frames_per_stream * n_streams
-    assert result.frames == (frames_per_stream - warmup) * n_streams
+    assert result.frames == frames_per_stream * n_streams - warmup_frames
     assert sum(r.measured for r in result.records) == result.frames
     for r in result.records:
         assert r.t_read <= r.t_dequeue <= r.t_infer_end <= r.t_event_end
@@ -57,3 +57,47 @@ def test_baseline_without_events(toy_repo):
     result = run_baseline(make_exp("baseline", events_enabled=False), specs, repo)
     assert result.event_logs == {}
     assert result.frames == 70
+
+
+def test_batched_runs_to_the_end(toy_repo, params):
+    from rp_plus.pipeline.batched import run_batched
+
+    repo, specs = toy_repo
+    result = run_batched(make_exp("batched"), specs, repo, params)
+    assert result.pipeline == "batched"
+    check_run(result)
+    # 같은 Stream의 프레임은 읽은 순서대로 처리돼요.
+    for sid in ("T01", "T02"):
+        idx = [r.frame_idx for r in result.records if r.stream_id == sid]
+        assert idx == sorted(idx) and len(idx) == 40
+
+
+def test_batched_with_batch_size_one_and_tiny_queue(toy_repo, params):
+    # 큐가 아주 작아도(Reader가 자주 기다려도) 프레임을 잃지 않고 끝까지 돌아요.
+    from rp_plus.pipeline.batched import run_batched
+
+    repo, specs = toy_repo
+    result = run_batched(make_exp("batched", batch_size=1, queue_maxsize=1), specs, repo, params)
+    check_run(result, warmup_frames=5)       # batch가 1장이라 warm-up 5 batch = 5장
+
+
+def test_fp16_runs_without_deprecation_warning(toy_repo, params, caplog):
+    # ultralytics 8.4.215에서 half= 인자는 폐기 예정. quantize=16으로 넘기는지 확인해요.
+    from rp_plus.pipeline.batched import run_batched
+
+    repo, specs = toy_repo
+    result = run_batched(make_exp("batched", half=True), specs, repo, params)
+    check_run(result)
+    assert "deprecated" not in caplog.text
+
+
+def test_both_pipelines_agree_on_ids_and_events(toy_repo, params):
+    # X0 정합성의 작은 예행연습 (M3-10): 같은 영상·같은 설정이면 두 경로의 결과가 같아야 해요.
+    from rp_plus.pipeline.baseline import run_baseline
+    from rp_plus.pipeline.batched import run_batched
+
+    repo, specs = toy_repo
+    baseline = run_baseline(make_exp("baseline"), specs, repo, params)
+    batched = run_batched(make_exp("batched"), specs, repo, params)
+    assert batched.track_ids == baseline.track_ids
+    assert batched.consistency() == baseline.consistency()

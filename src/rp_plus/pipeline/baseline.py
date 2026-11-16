@@ -19,7 +19,9 @@ from pathlib import Path
 from rp_plus.bench.timer import ThroughputMeter, sync_gpu
 from rp_plus.config import ExperimentConfig, StreamSpec
 from rp_plus.eventlog import EventLog
-from rp_plus.pipeline.common import FrameRecord, RunResult, build_engines, timed_frames, track_result_to_detections
+from rp_plus.pipeline.common import (
+    FrameRecord, RunResult, build_engines, precision_kwargs, timed_frames, track_result_to_detections,
+)
 
 
 def run_baseline(exp: ExperimentConfig, specs: dict[str, StreamSpec], repo, params: dict | None = None,
@@ -60,7 +62,7 @@ def run_baseline(exp: ExperimentConfig, specs: dict[str, StreamSpec], repo, para
 
             tracked = models[sid].track(
                 frame, persist=True, tracker=tracker_path, classes=list(exp.classes), imgsz=exp.imgsz,
-                conf=exp.conf, half=exp.half, device=exp.device, verbose=False,
+                conf=exp.conf, device=exp.device, verbose=False, **precision_kwargs(exp.half),
             )[0]
             sync_gpu()
             record.t_infer_end = clock()

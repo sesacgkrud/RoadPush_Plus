@@ -22,6 +22,7 @@ import numpy as np
 
 from rp_plus.bench.env import collect_env
 from rp_plus.config import StreamSpec
+from rp_plus.pipeline.common import precision_kwargs
 from rp_plus.tracklog import write_frames, write_tracklog
 from rp_plus.video import analysis_fps_actual, compute_stride, iter_analysis_frames, probe
 
@@ -74,7 +75,7 @@ def run_tracklog(spec: StreamSpec, analysis_fps: float, cfg: dict, repo, out_dir
         result = model.track(
             frame, persist=True, tracker=tracker_path,
             classes=cfg["classes"], imgsz=cfg["imgsz"], conf=cfg["conf"],
-            half=cfg["half"], device=cfg["device"], verbose=False,
+            device=cfg["device"], verbose=False, **precision_kwargs(cfg["half"]),
         )[0]
         boxes = result.boxes
         ids = None if boxes.id is None else boxes.id.cpu().numpy()

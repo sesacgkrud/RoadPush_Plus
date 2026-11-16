@@ -134,3 +134,9 @@
 - 영향:
   - 추적기가 3초까지 같은 ID로 되찾을 수 있으므로, 엔진의 `lost_sec`(1초) 뒤에 같은 ID가 다시 나타나는 일이 실제로 생김. 엔진은 이때 새 ID처럼 관찰 기간부터 다시 보고 E1 쿨다운만 유지 (D-011).
   - D-007(Stream별 추적기 방식)의 1안은 위 `update()` 형식으로 구현 가능해 보임. 결정은 M3-3에서.
+
+## D-013 FP16은 `quantize=16`으로 넘김 (2026-11-16) · 상태: 결정
+- 배경: docs/05의 X2는 `half=True`로 FP16을 켠다고 적어 뒀는데, 설치된 ultralytics 8.4.215에서 `half=` 인자를 넘기면 "deprecated, use quantize instead" 경고가 나옴.
+- 확인한 것 (ultralytics 8.4.215, `cfg/default.yaml`): `quantize`가 `half`·`int8`을 대체. predict에서는 `16`/`fp16`이 FP16, `32`/`fp32`/없음이 FP32.
+- 결정: 실험 설정 파일의 키는 `half: true/false` 그대로 두고(문서·결과 CSV의 열 이름과 맞춤), Ultralytics에 넘길 때만 `quantize=16`으로 바꿈 (`pipeline/common.py`의 `precision_kwargs`).
+- 영향: X2 실험 기록에는 "half=true → quantize=16"이라고 적음. TensorRT export(X5a)의 인자도 같은 방식으로 바뀌었을 수 있으니 그때 소스를 다시 확인.
