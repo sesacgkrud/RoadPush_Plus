@@ -110,3 +110,18 @@
   - 횡단보도 가장자리(margin 미달)에 선 사람이 "차도"로 판정되는 것 → E1 오탐 여부.
   - E2에서 애매를 "머무는 중"으로 보는 것 → 보도를 스친 뒤 경계에 선 차량의 오탐 여부.
   - 관찰 기간 때문에 보도에 0.5초 미만 보였다가 차도로 내려간 사람을 놓치는 정도.
+
+## D-012 추적기 설정과 track_buffer (2026-11-16) · 상태: 보류 (실제 영상의 조정 구간에서 결정)
+- 배경: docs/02는 "추적기의 frame_rate를 분석 FPS(10)로 맞춘다"고 적어 뒀는데, 설치된 ultralytics 8.4.215 소스를 열어 보니 그 인자가 없음.
+- 확인한 것 (ultralytics 8.4.215, `trackers/byte_tracker.py`, `trackers/track.py`, `engine/model.py`):
+  - `BYTETracker.__init__(self, args)` — `frame_rate` 인자 없음. `max_frames_lost = args.track_buffer` (프레임 수 그대로).
+  - 추적 ID는 추적기 객체마다 따로 매김.
+  - `update(results, img)`는 `Boxes`를 `.cpu().numpy()`한 것을 받고, `[x1, y1, x2, y2, track_id, score, cls, idx]` 배열을 돌려줌.
+  - `model.track()`은 conf를 안 주면 0.1, batch는 1로 둠.
+- 선택지 (track_buffer, 분석 10 FPS 기준):
+  - 30프레임(기본값, 약 3초): 가려졌다 나온 대상을 같은 ID로 되찾기 쉬움. 대신 다른 대상에 ID가 잘못 이어질 위험이 큼.
+  - 10프레임(약 1초): 원본 30fps 전 프레임에 기본값을 쓸 때와 같은 시간. 가림에 약함.
+- 결정: 지금은 기본값 30을 `configs/trackers/bytetrack.yaml`에 둠. 영상이 생기면 조정 구간에서 ID 끊김·잘못 이어짐을 보고 정함.
+- 영향:
+  - 추적기가 3초까지 같은 ID로 되찾을 수 있으므로, 엔진의 `lost_sec`(1초) 뒤에 같은 ID가 다시 나타나는 일이 실제로 생김. 엔진은 이때 새 ID처럼 관찰 기간부터 다시 보고 E1 쿨다운만 유지 (D-011).
+  - D-007(Stream별 추적기 방식)의 1안은 위 `update()` 형식으로 구현 가능해 보임. 결정은 M3-3에서.

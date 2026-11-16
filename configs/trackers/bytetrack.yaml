@@ -1,0 +1,15 @@
+# ByteTrack 추적기 설정 (Ultralytics가 읽는 형식)
+#
+# 확인한 버전: ultralytics 8.4.215 — BYTETracker(args)는 frame_rate 인자를 받지 않고,
+# track_buffer를 "프레임 수" 그대로 써요 (max_frames_lost = track_buffer).
+# 추적기에는 분석 프레임(초당 10장)만 들어가므로, 30프레임 = 약 3초예요.
+#
+# 값은 Ultralytics 기본값에서 출발해요. 바꿀 때는 조정 구간에서만, 이유를 DECISIONS.md에 적어요.
+
+tracker_type: bytetrack
+track_high_thresh: 0.25   # 1차 매칭에 쓰는 탐지의 최소 신뢰도
+track_low_thresh: 0.1     # 2차 매칭(낮은 신뢰도 탐지로 놓친 대상 되찾기)의 최소 신뢰도
+new_track_thresh: 0.25    # 새 ID를 만드는 최소 신뢰도
+track_buffer: 30          # 놓친 ID를 기억해 두는 프레임 수 (분석 10 FPS에서 약 3초). D-012 참고
+match_thresh: 0.8         # 매칭 허용 기준 (IoU 기반 비용)
+fuse_score: True          # 매칭할 때 탐지 신뢰도도 함께 반영

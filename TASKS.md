@@ -22,8 +22,8 @@
 - [ ] M1-1 후보 8개 → 4개 선발 (docs/07 기준), docs/DATA.md 작성, 영상은 `~/work/RP_Plus/data/videos/`에 두고 Google Drive에 백업
 - [ ] M1-2 `configs/streams.yaml` 작성: 사용 구간, 조정/평가 경계 (정답 만들기 전에)
 - [x] M1-3 `src/rp_plus/video.py`: 영상 정보 읽기(fps, 해상도, 길이), stride 계산, media_ts
-- [ ] M1-4 `scripts/make_tracklog.py`: RTX 4060에서 Stream별 추적 로그 + 분석 프레임 목록 저장 (docs/02 4.2)
-- [ ] M1-5 Stream마다 첫 프레임 저장
+- [ ] M1-4 `scripts/make_tracklog.py`: RTX 4060에서 Stream별 추적 로그 + 분석 프레임 목록 저장 (docs/02 4.2) — 스크립트 완료(샘플 사진 영상으로 GPU 동작 확인), 실제 영상 4개 실행이 남음
+- [ ] M1-5 Stream마다 첫 프레임 저장 — make_tracklog가 `data/frames/S0x.jpg`로 같이 저장, 실제 영상 실행이 남음
 - [ ] M1-6 `src/rp_plus/zones.py` (불러오기, 그리기) + `scripts/draw_zones.py`: 구역 미리보기 이미지
 - [ ] M1-7 `configs/zones/S01~S04.json` 작성 (장면 의미 기준, 근거 메모 포함)
 - [ ] M1-8 작업일지, DECISIONS.md에 영상 선정 결정 기록

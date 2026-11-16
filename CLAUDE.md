@@ -65,7 +65,8 @@
 ## 7. 자주 쓰는 명령 (구현되면 갱신)
 
 ```bash
-pytest -q                                              # 테스트
+pytest -q                                              # 테스트 (GPU 테스트 제외)
+pytest -q -m gpu                                       # GPU 테스트 (실제 YOLO11 + ByteTrack, 가중치 내려받음)
 python scripts/make_tracklog.py --stream S01           # 추적 로그
 python scripts/draw_zones.py --stream S01              # 구역 미리보기
 python scripts/run_events.py --stream S01              # 이벤트 판정

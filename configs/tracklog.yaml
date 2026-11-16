@@ -1,0 +1,12 @@
+# 추적 로그를 만들 때 쓰는 탐지·추적 설정 (scripts/make_tracklog.py)
+#
+# 추적 로그는 이벤트 엔진 개발·평가의 입력이에요. 성능 실험(B0, X1~)의 설정은
+# configs/experiments/ 에 따로 있어요.
+
+model: yolo11n.pt          # COCO 사전학습 가중치 (자동으로 내려받고, 커밋하지 않아요)
+imgsz: 640
+conf: 0.1                  # 추적기는 낮은 신뢰도 탐지도 써요. 이벤트 판정용 기준(min_conf)은 events.yaml
+half: false                # FP16
+device: 0
+classes: [0, 1, 2, 3, 5, 7]   # person, bicycle, car, motorcycle, bus, truck
+tracker: configs/trackers/bytetrack.yaml

@@ -16,3 +16,6 @@ where = ["src"]
 # src/ 아래의 rp_plus 패키지를 설치 없이 테스트에서 import할 수 있게 해요.
 pythonpath = ["src"]
 testpaths = ["tests"]
+# gpu 표시가 붙은 테스트는 평소에는 빼고, `pytest -m gpu`로 따로 실행해요.
+addopts = "-m 'not gpu'"
+markers = ["gpu: GPU와 모델 가중치가 필요한 느린 테스트"]
