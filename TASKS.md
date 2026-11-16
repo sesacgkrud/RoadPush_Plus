@@ -46,7 +46,7 @@
 
 ## M3 다중 Stream 파이프라인 (제안 12/7~13, 12h)
 
-- [ ] M3-1 `bench/timer.py`, `bench/env.py`, `bench/gpu_sampler.py` (쉼표 확인)
+- [x] M3-1 `bench/timer.py`, `bench/env.py`, `bench/gpu_sampler.py` (쉼표 확인)
 - [ ] M3-2 `pipeline/baseline.py`: round-robin + Stream별 모델 객체 `model.track`
 - [ ] M3-3 Stream별 추적기 1안/2안 조사 → 선택 → DECISIONS.md
 - [ ] M3-4 `tracking.py`: StreamTrackers (frame_rate = 분석 FPS, 클래스 필터)

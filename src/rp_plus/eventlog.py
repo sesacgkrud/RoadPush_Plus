@@ -13,7 +13,6 @@ from __future__ import annotations
 import csv
 import json
 import platform
-import subprocess
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from rp_plus.bench.env import git_state
 from rp_plus.config import load_event_params
 from rp_plus.events import EventEngine
 from rp_plus.tracklog import iter_frames
@@ -94,7 +94,7 @@ def run_events(stream_id: str, tracklog_dir, zones_path, params_path, out_dir) -
     write_events_csv(out_dir / f"{stream_id}.csv", log.events)
     write_counts_csv(out_dir / f"{stream_id}.counts.csv", log.counts)
 
-    commit, dirty = _git_state()
+    commit, dirty = git_state()
     meta = {
         "stream_id": stream_id,
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -142,16 +142,3 @@ def _cell(value) -> str:
     if isinstance(value, float):
         return f"{value:.3f}"
     return str(value)
-
-
-def _git_state() -> tuple[str | None, bool | None]:
-    """지금 코드의 git commit과, 커밋하지 않은 변경이 있는지. git을 못 쓰면 (None, None)."""
-    repo = Path(__file__).resolve().parents[2]
-    try:
-        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True,
-                                text=True, check=True).stdout.strip()
-        status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True,
-                                text=True, check=True).stdout
-        return commit, bool(status.strip())
-    except (OSError, subprocess.CalledProcessError):
-        return None, None
