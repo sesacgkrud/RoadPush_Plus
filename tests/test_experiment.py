@@ -86,6 +86,79 @@ def test_summary_can_be_rebuilt_and_skips_itself(tmp_path):
     assert [s["run_id"] for s in write_summary(tmp_path)] == ["X1"]      # summary.csv 자신은 읽지 않아요
 
 
+# ---------- X0 정합성 비교 ----------
+
+def detail(**streams):
+    return [{"repeat": 1, "consistency": streams}]
+
+
+def test_compare_consistency_identical_runs():
+    from rp_plus.experiment import compare_consistency
+
+    same = {"S01": {"n_track_ids": 12, "n_events": {"E1": 3, "C1": 20}}}
+    rows = compare_consistency(detail(**same), detail(**same))
+    assert [r["item"] for r in rows] == ["track_ids", "E1", "E2", "E1E2", "C1"]
+    assert all(r["diff"] == 0 and r["diff_pct"] == 0.0 for r in rows)
+    assert next(r for r in rows if r["item"] == "E2")["a"] == 0       # 없는 이벤트는 0건으로 봐요
+
+
+def test_compare_consistency_shows_differences():
+    from rp_plus.experiment import compare_consistency
+
+    a = detail(S01={"n_track_ids": 20, "n_events": {"E1": 4, "C1": 10}},
+               S02={"n_track_ids": 5, "n_events": {}})
+    b = detail(S01={"n_track_ids": 22, "n_events": {"E1": 3, "E2": 1, "C1": 10}},
+               S02={"n_track_ids": 5, "n_events": {}})
+    rows = {(r["stream_id"], r["item"]): r for r in compare_consistency(a, b)}
+    assert rows[("S01", "track_ids")]["diff"] == 2
+    assert rows[("S01", "track_ids")]["diff_pct"] == pytest.approx(10.0)
+    assert rows[("S01", "E1")]["diff"] == -1 and rows[("S01", "E1")]["diff_pct"] == pytest.approx(25.0)
+    assert rows[("S01", "E2")]["diff"] == 1 and rows[("S01", "E2")]["diff_pct"] is None   # 0건 기준이라 % 없음
+    assert rows[("S01", "C1")]["diff"] == 0
+    assert all(rows[("S02", item)]["diff"] == 0 for item in ("track_ids", "E1", "E2", "E1E2", "C1"))
+
+
+def test_compare_consistency_stream_missing_on_one_side():
+    from rp_plus.experiment import compare_consistency
+
+    a = detail(S01={"n_track_ids": 3, "n_events": {}})
+    b = detail(S01={"n_track_ids": 3, "n_events": {}}, S02={"n_track_ids": 7, "n_events": {}})
+    rows = {(r["stream_id"], r["item"]): r for r in compare_consistency(a, b)}
+    assert rows[("S02", "track_ids")] == {"stream_id": "S02", "item": "track_ids", "a": None, "b": 7,
+                                           "diff": None, "diff_pct": None}
+
+
+def test_compare_runs_reads_files_and_saves_csv(tmp_path):
+    from rp_plus.experiment import CONSISTENCY_COLUMNS, compare_runs
+
+    for run_id, n in (("X0_baseline", 12), ("X0_batched", 13)):
+        (tmp_path / f"{run_id}.detail.json").write_text(
+            json.dumps(detail(S01={"n_track_ids": n, "n_events": {"E1": 2}})), encoding="utf-8")
+    rows = compare_runs(tmp_path, "X0_baseline", "X0_batched")
+    saved = read_csv(tmp_path / "consistency_X0_baseline_vs_X0_batched.csv")
+    assert list(saved[0]) == list(CONSISTENCY_COLUMNS)
+    assert saved[0]["a"] == "12" and saved[0]["b"] == "13" and saved[0]["diff"] == "1"
+    assert len(rows) == len(saved) == 5
+
+
+def test_compare_runs_missing_file_is_reported(tmp_path):
+    from rp_plus.experiment import compare_runs
+
+    with pytest.raises(FileNotFoundError, match="X0_baseline"):
+        compare_runs(tmp_path, "X0_baseline", "X0_batched")
+
+
+def test_summary_ignores_consistency_csv(tmp_path):
+    from rp_plus.experiment import compare_runs
+
+    write_run(tmp_path, "X1", [90.0, 100.0, 110.0])
+    for run_id in ("A", "B"):
+        (tmp_path / f"{run_id}.detail.json").write_text(
+            json.dumps(detail(S01={"n_track_ids": 1, "n_events": {}})), encoding="utf-8")
+    compare_runs(tmp_path, "A", "B")
+    assert [s["run_id"] for s in write_summary(tmp_path)] == ["X1"]
+
+
 # ---------- 실제로 돌려 보기 ----------
 
 def prepare_toy_experiment(toy_repo, params, pipeline, run_id, repeats=2):
@@ -131,6 +204,29 @@ def test_run_experiment_end_to_end(toy_repo, params, tmp_path):
     assert len(detail) == 2 and set(detail[0]["consistency"]) == {"T01", "T02"}
     assert detail[0]["consistency"] == detail[1]["consistency"]      # 같은 입력이면 반복해도 같은 결과
     assert read_csv(tmp_path / "summary.csv")[0]["run_id"] == "TOYX"
+
+
+@pytest.mark.gpu
+def test_x0_flow_two_runs_then_compare_script(toy_repo, params, tmp_path):
+    # X0의 전체 흐름: Baseline 실행 → Batched 실행 → 비교 스크립트.
+    import subprocess
+    import sys
+
+    from rp_plus.experiment import run_experiment
+
+    quiet = dict(sleep=lambda s: None, log=lambda m: None)
+    for pipeline, run_id in (("baseline", "TOY0_baseline"), ("batched", "TOY0_batched")):
+        repo, config = prepare_toy_experiment(toy_repo, params, pipeline, run_id, repeats=1)
+        run_experiment(config, repo, out_dir=tmp_path, **quiet)
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "compare_consistency.py"
+    result = subprocess.run([sys.executable, str(script), "--a", "TOY0_baseline", "--b", "TOY0_batched",
+                             "--bench-dir", str(tmp_path)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "모든 항목이 같아요" in result.stdout
+    saved = read_csv(tmp_path / "consistency_TOY0_baseline_vs_TOY0_batched.csv")
+    assert {r["stream_id"] for r in saved} == {"T01", "T02"}
+    assert all(r["diff"] == "0" for r in saved)
 
 
 @pytest.mark.gpu

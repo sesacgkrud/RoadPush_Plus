@@ -150,6 +150,58 @@ def write_summary(bench_dir) -> list[dict]:
     return summary
 
 
+# ---------- X0 정합성 비교 ----------
+
+CONSISTENCY_COLUMNS = ("stream_id", "item", "a", "b", "diff", "diff_pct")
+CONSISTENCY_ITEMS = ("track_ids", "E1", "E2", "E1E2", "C1")
+
+
+def compare_consistency(detail_a: list[dict], detail_b: list[dict]) -> list[dict]:
+    """두 실행의 Stream별 고유 ID 수와 이벤트 수를 나란히 놓아요 (docs/05의 X0).
+
+    detail_a, detail_b는 <run_id>.detail.json 의 내용이고, 첫 번째 반복을 비교해요.
+    줄마다: stream_id, item(track_ids/E1/E2/E1E2/C1), a, b, diff(b − a), diff_pct(a 기준 %).
+    "비슷한가"의 판단은 사람이 해요. 이 함수는 숫자만 보여 줘요.
+    """
+    cons_a, cons_b = detail_a[0]["consistency"], detail_b[0]["consistency"]
+    rows = []
+    for stream_id in sorted(set(cons_a) | set(cons_b)):
+        a, b = cons_a.get(stream_id), cons_b.get(stream_id)
+        for item in CONSISTENCY_ITEMS:
+            value_a, value_b = _consistency_value(a, item), _consistency_value(b, item)
+            diff = None if value_a is None or value_b is None else value_b - value_a
+            diff_pct = None
+            if diff is not None:
+                diff_pct = 0.0 if diff == 0 else (abs(diff) / value_a * 100.0 if value_a else None)
+            rows.append({"stream_id": stream_id, "item": item, "a": value_a, "b": value_b,
+                         "diff": diff, "diff_pct": diff_pct})
+    return rows
+
+
+def compare_runs(bench_dir, run_a: str, run_b: str, out_path=None) -> list[dict]:
+    """results/bench 의 두 run_id를 비교해 CSV로 저장하고, 비교 줄 목록을 돌려줘요."""
+    bench_dir = Path(bench_dir)
+    details = []
+    for run_id in (run_a, run_b):
+        path = bench_dir / f"{run_id}.detail.json"
+        if not path.is_file():
+            raise FileNotFoundError(f"{path}가 없어요. 먼저 run_experiment로 {run_id}를 실행하세요")
+        details.append(json.loads(path.read_text(encoding="utf-8")))
+    rows = compare_consistency(*details)
+    _write_csv(Path(out_path) if out_path else bench_dir / f"consistency_{run_a}_vs_{run_b}.csv",
+               CONSISTENCY_COLUMNS, rows)
+    return rows
+
+
+def _consistency_value(stream: dict | None, item: str) -> int | None:
+    """Stream이 그 실행에 없으면 None, 있는데 그 이벤트가 한 건도 없으면 0."""
+    if stream is None:
+        return None
+    if item == "track_ids":
+        return stream["n_track_ids"]
+    return stream["n_events"].get(item, 0)
+
+
 # ---------- 내부 도구 ----------
 
 def _runner(pipeline: str):

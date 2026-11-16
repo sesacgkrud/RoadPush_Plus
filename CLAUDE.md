@@ -72,5 +72,6 @@ python scripts/draw_zones.py --stream S01              # 구역 미리보기
 python scripts/run_events.py --stream S01              # 이벤트 판정
 python scripts/evaluate.py --split eval                # 품질 평가
 python scripts/run_experiment.py --config configs/experiments/B0.yaml  # 성능 실험 (GPU)
+python scripts/compare_consistency.py --a X0_baseline --b X0_batched      # X0 정합성 비교
 streamlit run app/dashboard.py                         # 대시보드
 ```
