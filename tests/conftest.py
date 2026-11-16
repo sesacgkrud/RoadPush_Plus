@@ -89,3 +89,53 @@ def zone_file(tmp_path, zone_data):
     path = tmp_path / "TEST.json"
     path.write_text(json.dumps(zone_data), encoding="utf-8")
     return path
+
+
+@pytest.fixture(scope="session")
+def toy_repo(tmp_path_factory):
+    """파이프라인 GPU 테스트용 작은 "저장소": 가짜 영상 2개 + 구역 파일 + 추적기 설정.
+
+    거리 영상이 아직 없어서, Ultralytics 샘플 사진(bus.jpg)에서 창을 조금씩 옮겨 가며 잘라
+    대상이 움직이는 4초짜리 영상(600x900, 30fps, 120프레임 → 분석 프레임 40장)을 만들어요.
+    (repo 경로, {stream_id: StreamSpec})을 돌려줘요.
+    """
+    import shutil
+    from pathlib import Path
+
+    import cv2
+    import numpy as np
+    import ultralytics
+
+    from rp_plus.config import StreamSpec
+
+    real_repo = Path(__file__).resolve().parents[1]
+    repo = tmp_path_factory.mktemp("toy_repo")
+    image = cv2.imread(str(Path(ultralytics.__file__).parent / "assets" / "bus.jpg"))
+    width, height, n = 600, 900, 120
+    plans = {
+        "T01": (60, np.linspace(0, 200, n).astype(int)),      # 오른쪽으로 움직이는 창
+        "T02": (120, np.linspace(200, 0, n).astype(int)),     # 왼쪽으로 움직이는 창
+    }
+    (repo / "data" / "videos").mkdir(parents=True)
+    (repo / "configs" / "zones").mkdir(parents=True)
+    (repo / "configs" / "trackers").mkdir(parents=True)
+    shutil.copy(real_repo / "configs" / "trackers" / "bytetrack.yaml", repo / "configs" / "trackers")
+
+    specs = {}
+    for sid, (top, xs) in plans.items():
+        path = repo / "data" / "videos" / f"{sid}.mp4"
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 30.0, (width, height))
+        for x in xs:
+            writer.write(image[top:top + height, x:x + width])
+        writer.release()
+        specs[sid] = StreamSpec(id=sid, path=f"data/videos/{sid}.mp4", source_fps=30, clip=(0.0, 4.0), split_at=2.0)
+        zones = {
+            "stream_id": sid, "image_size": [width, height],
+            "zones": [
+                {"name": "road", "type": "road", "polygon": [[0, 300], [width, 300], [width, 650], [0, 650]]},
+                {"name": "sidewalk", "type": "sidewalk", "polygon": [[0, 650], [width, 650], [width, height], [0, height]]},
+            ],
+            "lines": [{"name": "L1", "p1": [300, 650], "p2": [300, height], "positive": "east"}],
+        }
+        (repo / "configs" / "zones" / f"{sid}.json").write_text(json.dumps(zones), encoding="utf-8")
+    return repo, specs

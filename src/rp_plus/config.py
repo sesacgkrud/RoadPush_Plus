@@ -68,6 +68,60 @@ def load_streams(path) -> StreamsConfig:
     return StreamsConfig(analysis_fps=float(raw["analysis_fps"]), streams=streams)
 
 
+# ---------- 실험 설정 configs/experiments/*.yaml (docs/05 5절) ----------
+
+@dataclass(frozen=True)
+class ExperimentConfig:
+    """성능 실험 하나의 설정. 실험 하나 = 파일 하나."""
+
+    run_id: str
+    pipeline: str                  # "baseline" | "batched"
+    streams: tuple[str, ...]
+    analysis_fps: float
+    measure_sec: float             # Stream마다 clip 앞부분에서 이만큼만 써요
+    warmup_batches: int            # 처음 이만큼의 batch는 측정에서 빼요
+    repeats: int
+    model: str
+    imgsz: int
+    half: bool
+    batch_size: int
+    classes: tuple[int, ...]
+    tracker: str                   # 추적기 설정 yaml 경로 (저장소 기준)
+    events_enabled: bool           # 끄면 탐지·추적 속도만 측정
+    cooldown_sec: float            # 반복 사이 쉬는 시간 (노트북 온도 관리)
+    conf: float = 0.1
+    device: int | str = 0
+    max_wait_ms: float = 20.0      # Batch Builder가 묶음을 기다리는 최대 시간
+    queue_maxsize: int = 64
+    save_video: bool = False
+    engine: str = "pytorch"        # "pytorch" | "tensorrt"
+    power_mode: str | None = None  # 측정 전 체크리스트에서 확인한 성능 모드 이름
+
+
+_EXPERIMENT_REQUIRED = ("run_id", "pipeline", "streams", "analysis_fps", "measure_sec", "warmup_batches",
+                        "repeats", "model", "imgsz", "half", "batch_size", "classes", "tracker",
+                        "events_enabled", "cooldown_sec")
+
+
+def load_experiment(path) -> ExperimentConfig:
+    """실험 설정 파일을 읽어요. 빠진 키나 모르는 키가 있으면 바로 알려 줘요."""
+    with Path(path).open(encoding="utf-8") as f:
+        raw = yaml.safe_load(f) or {}
+    missing = [key for key in _EXPERIMENT_REQUIRED if key not in raw]
+    if missing:
+        raise ValueError(f"{path}: 실험 설정이 빠졌어요: {', '.join(missing)}")
+    unknown = sorted(set(raw) - set(ExperimentConfig.__dataclass_fields__))
+    if unknown:
+        raise ValueError(f"{path}: 모르는 설정이에요 (오타일 수 있어요): {', '.join(unknown)}")
+    if raw["pipeline"] not in ("baseline", "batched"):
+        raise ValueError(f"{path}: pipeline은 baseline 또는 batched여야 해요 (받은 값: {raw['pipeline']!r})")
+    tracker = str(raw["tracker"])
+    if not tracker.endswith((".yaml", ".yml")):
+        tracker = f"configs/trackers/{tracker}.yaml"      # "bytetrack"처럼 이름만 적어도 돼요
+    values = dict(raw, streams=tuple(raw["streams"]), classes=tuple(raw["classes"]), tracker=tracker)
+    return ExperimentConfig(**values)
+
+
 # ---------- events.yaml ----------
 
 # configs/events.yaml 에 반드시 있어야 하는 키 (docs/04 3절).
