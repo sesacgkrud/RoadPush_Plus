@@ -1,0 +1,19 @@
+# B0 Baseline: 4 Stream, Stream별 model.track, batch 1, n, FP32, 640 (docs/05 4절)
+# 모든 비교의 출발점이에요.
+
+run_id: B0
+pipeline: baseline
+streams: [S01, S02, S03, S04]
+analysis_fps: 10
+measure_sec: 60
+warmup_batches: 30         # Baseline에서는 "한 바퀴(Stream 수만큼의 프레임)"가 batch 하나에 해당해요
+repeats: 3
+model: yolo11n.pt
+imgsz: 640
+half: false
+batch_size: 1
+classes: [0, 1, 2, 3, 5, 7]
+tracker: bytetrack
+events_enabled: true
+cooldown_sec: 60           # 반복 사이 쉬는 시간 (노트북 온도 관리)
+power_mode: Extreme Performance   # 측정 전 docs/03 2절 체크리스트에서 확인한 값. 다르면 고쳐 적어요

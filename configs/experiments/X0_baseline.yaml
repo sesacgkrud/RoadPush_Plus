@@ -1,0 +1,20 @@
+# X0 정합성 (Baseline 쪽): 속도가 아니라 "두 경로의 결과가 같은가"를 보는 실행 (docs/05 4절)
+# X0_batched와 같은 영상·같은 설정으로 한 번씩 돌린 뒤, results/bench/X0_*.detail.json 의
+# Stream별 고유 ID 수와 이벤트 수(E1·E2·C1)를 비교해요. 차이가 크면 원인부터 고쳐요.
+
+run_id: X0_baseline
+pipeline: baseline
+streams: [S01, S02, S03, S04]
+analysis_fps: 10
+measure_sec: 60
+warmup_batches: 0          # 정합성은 처음부터 끝까지 전부 봐요
+repeats: 1
+model: yolo11n.pt
+imgsz: 640
+half: false
+batch_size: 1
+classes: [0, 1, 2, 3, 5, 7]
+tracker: bytetrack
+events_enabled: true
+cooldown_sec: 0
+power_mode: Extreme Performance

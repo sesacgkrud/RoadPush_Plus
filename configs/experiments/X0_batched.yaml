@@ -1,0 +1,20 @@
+# X0 정합성 (Batched 쪽): X0_baseline과 짝이에요. 설명은 그 파일 참고.
+
+run_id: X0_batched
+pipeline: batched
+streams: [S01, S02, S03, S04]
+analysis_fps: 10
+measure_sec: 60
+warmup_batches: 0
+repeats: 1
+model: yolo11n.pt
+imgsz: 640
+half: false
+batch_size: 4
+max_wait_ms: 20
+queue_maxsize: 64
+classes: [0, 1, 2, 3, 5, 7]
+tracker: bytetrack
+events_enabled: true
+cooldown_sec: 0
+power_mode: Extreme Performance

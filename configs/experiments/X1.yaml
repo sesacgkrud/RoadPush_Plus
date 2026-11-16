@@ -1,0 +1,21 @@
+# X1 Batch: B0에서 파이프라인만 Batched로 (batch = Stream 수) (docs/05 4절)
+# 확인할 것: batch로 묶고 Stream별 추적기를 두면 처리량이 얼마나 오르나.
+
+run_id: X1
+pipeline: batched
+streams: [S01, S02, S03, S04]
+analysis_fps: 10
+measure_sec: 60
+warmup_batches: 30
+repeats: 3
+model: yolo11n.pt
+imgsz: 640
+half: false
+batch_size: 4
+max_wait_ms: 20            # Batch Builder가 묶음을 기다리는 최대 시간
+queue_maxsize: 64
+classes: [0, 1, 2, 3, 5, 7]
+tracker: bytetrack
+events_enabled: true
+cooldown_sec: 60
+power_mode: Extreme Performance

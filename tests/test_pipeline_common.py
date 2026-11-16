@@ -63,6 +63,32 @@ def test_unknown_pipeline_is_reported(tmp_path):
         load_experiment(write(tmp_path, X1_YAML.replace("pipeline: batched", "pipeline: turbo")))
 
 
+def test_every_experiment_file_in_repo_is_valid():
+    from pathlib import Path
+
+    files = sorted((Path(__file__).resolve().parents[1] / "configs" / "experiments").glob("*.yaml"))
+    assert files, "configs/experiments/ 에 실험 설정이 없어요"
+    for path in files:
+        exp = load_experiment(path)
+        assert exp.run_id == path.stem                   # 파일 이름 = run_id
+        assert exp.batch_size == (1 if exp.pipeline == "baseline" else len(exp.streams))
+
+
+def test_x1_and_x2_differ_from_their_base_in_one_setting_only():
+    # "한 번에 하나만 바꿔요" (docs/05 3절): X1은 B0에서 파이프라인만, X2는 X1에서 정밀도만.
+    from dataclasses import asdict
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[1] / "configs" / "experiments"
+    b0, x1, x2 = (asdict(load_experiment(folder / f"{name}.yaml")) for name in ("B0", "X1", "X2"))
+
+    def changed(a, b):
+        return {key for key in a if a[key] != b[key]} - {"run_id"}
+
+    assert changed(b0, x1) == {"pipeline", "batch_size"}  # batch 크기는 파이프라인 변경에 딸린 값
+    assert changed(x1, x2) == {"half"}
+
+
 # ---------- 실행 결과 요약 ----------
 
 def record(stream_id, t_read, wait_ms, infer_ms, event_ms, decode_ms=2.0, measured=True):

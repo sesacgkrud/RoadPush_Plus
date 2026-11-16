@@ -52,11 +52,11 @@
 - [x] M3-4 `tracking.py`: StreamTrackers (frame_rate = 분석 FPS, 클래스 필터)
 - [x] M3-5 `pipeline/batched.py`: Reader 스레드 → Queue → Batch Builder → predict → 결과 나누기 → 추적기 → EventEngine
 - [x] M3-6 프레임별 시각 기록(읽기, 꺼냄, 추론 끝, 이벤트 끝)과 디코딩 시간
-- [ ] M3-7 `scripts/run_experiment.py`: 설정 파일 → 반복 실행 → 결과 CSV + 환경 JSON
-- [ ] M3-8 `configs/experiments/X0, B0, X1~X4.yaml`
+- [x] M3-7 `scripts/run_experiment.py`: 설정 파일 → 반복 실행 → 결과 CSV + 환경 JSON
+- [ ] M3-8 `configs/experiments/X0, B0, X1~X4.yaml` — B0, X1, X2, X0(baseline·batched) 작성. X3·X4는 최적 설정이 정해진 뒤
 - [ ] M3-9 10초 구간으로 두 경로 모두 끝까지 실행 (측정 아님, 동작 확인)
 - [ ] M3-10 X0 정합성(로컬 예비): 두 경로의 ID 수·이벤트 수 비교 — 가짜 영상 2개에서는 일치(GPU 테스트), 실제 영상 4개로 다시 확인 필요
-- [ ] M3-11 반복 사이 60초 쉬기, 클럭·온도·전력 샘플링을 실험 스크립트에 넣기
+- [x] M3-11 반복 사이 60초 쉬기, 클럭·온도·전력 샘플링을 실험 스크립트에 넣기
 
 **완료 기준**: 두 파이프라인이 끝까지 돌고, 이벤트 결과가 거의 같음. 실험은 설정 파일 하나로 실행만 하면 됨.
 
