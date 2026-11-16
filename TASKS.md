@@ -68,7 +68,7 @@
 - [ ] M4-4 X2 FP16
 - [ ] M4-5 X3 n/s × 640/960
 - [ ] M4-6 X4 1·2·4·8 Stream
-- [ ] M4-7 Profiler: B0 vs 최종
+- [ ] M4-7 Profiler: B0 vs 최종 — 도구(profile_experiment.py) 완료, 실제 영상으로 B0·최종 기록이 남음
 - [ ] M4-8 X5 TensorRT FP16 (권장, VRAM 확인 후)
 - [ ] M4-9 최종 설정으로 결과 영상 렌더링 (흐림 처리) — 도구(render_video.py) 완료, 최종 설정 결과로 실제 렌더링이 남음
 - [ ] M4-10 결과 커밋, 실험마다 docs/experiments/ 기록
