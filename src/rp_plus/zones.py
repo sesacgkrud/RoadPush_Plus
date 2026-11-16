@@ -152,6 +152,111 @@ class ZoneMap:
             return -1
         return 0
 
+    def out_of_image(self) -> list[str]:
+        """image_size 밖으로 나간 점이 있는 구역·기준선 이름. 좌표를 잘못 적었는지 확인하는 용도예요."""
+        width, height = self.image_size
+        if not width or not height:
+            return []
+        names = []
+        for zone in self.zones:
+            pts = zone.contour.reshape(-1, 2)
+            if (pts < 0).any() or (pts[:, 0] > width).any() or (pts[:, 1] > height).any():
+                names.append(zone.name)
+        for line in self.lines.values():
+            if any(not (0 <= x <= width and 0 <= y <= height) for x, y in (line.p1, line.p2)):
+                names.append(line.name)
+        return names
+
+
+# ---------- 그리기 (구역 미리보기, 증거 이미지) ----------
+
+# 구역 type별 색 (OpenCV는 파랑·초록·빨강 순서예요).
+ZONE_COLORS = {
+    "sidewalk": (80, 200, 80),     # 초록
+    "road": (200, 120, 60),        # 파랑
+    "crosswalk": (0, 215, 255),    # 노랑
+}
+LINE_COLOR = (255, 0, 255)         # 자홍
+
+
+def draw_zones(image: np.ndarray, zone_map: ZoneMap, alpha: float = 0.35, labels: bool = True) -> np.ndarray:
+    """이미지 위에 구역(반투명 색)과 기준선을 그린 새 이미지를 돌려줘요. 원본은 바꾸지 않아요.
+
+    - 겹친 구역은 판정 우선순위와 같게, 우선순위가 높은 것(횡단보도)이 위에 보여요.
+    - 기준선에는 + 쪽을 가리키는 짧은 화살표를 붙여요.
+    """
+    out = image.copy()
+    overlay = image.copy()
+    # 우선순위가 낮은 것부터 칠해야 높은 것이 위에 남아요.
+    for zone in sorted(zone_map.zones, key=lambda z: -ZONE_PRIORITY.index(z.type)):
+        cv2.fillPoly(overlay, [zone.contour.astype(np.int32)], ZONE_COLORS[zone.type])
+    cv2.addWeighted(overlay, alpha, out, 1 - alpha, 0, dst=out)
+
+    for zone in zone_map.zones:
+        pts = zone.contour.astype(np.int32)
+        cv2.polylines(out, [pts], isClosed=True, color=ZONE_COLORS[zone.type], thickness=2)
+        if labels:
+            _put_text(out, zone.name, _label_spot(zone, zone_map), ZONE_COLORS[zone.type], center=True)
+
+    for line in zone_map.lines.values():
+        p1 = (int(round(line.p1[0])), int(round(line.p1[1])))
+        p2 = (int(round(line.p2[0])), int(round(line.p2[1])))
+        cv2.line(out, p1, p2, LINE_COLOR, 2)
+        mid = ((p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2)
+        tip = (int(mid[0] + line.normal[0] * 30), int(mid[1] + line.normal[1] * 30))
+        cv2.arrowedLine(out, mid, tip, LINE_COLOR, 2, tipLength=0.4)
+        if labels:
+            beyond = (int(mid[0] + line.normal[0] * 55), int(mid[1] + line.normal[1] * 55))
+            _put_text(out, f"{line.name} +", beyond, LINE_COLOR, center=True)
+    return out
+
+
+def _label_spot(zone: Zone, zone_map: ZoneMap) -> tuple[int, int]:
+    """구역 이름을 적을 자리. 다른 구역에 덮이지 않고 가장 안쪽인 곳을 골라요.
+
+    후보는 다각형의 가운데와, 가운데에서 각 꼭짓점 쪽으로 반쯤 간 점들이에요.
+    (차도 한가운데에 횡단보도가 겹쳐 있으면 가운데에 적은 이름이 서로 겹치기 때문이에요.)
+    """
+    pts = zone.contour.reshape(-1, 2)
+    center = pts.mean(axis=0)
+    candidates = [center] + [(center + p) / 2 for p in pts]
+    best, best_dist = center, -math.inf
+    for cand in candidates:
+        point = (float(cand[0]), float(cand[1]))
+        if zone_map.classify(point, 0)[1] != zone.name:
+            continue
+        dist = zone.signed_distance(point)
+        if dist > best_dist:
+            best, best_dist = cand, dist
+    return int(best[0]), int(best[1])
+
+
+def draw_grid(image: np.ndarray, step: int = 100) -> np.ndarray:
+    """좌표를 읽기 쉽게 눈금선과 숫자를 그린 새 이미지를 돌려줘요. 구역 좌표를 정할 때 써요."""
+    out = image.copy()
+    height, width = out.shape[:2]
+    color = (255, 255, 255)
+    for x in range(step, width, step):
+        cv2.line(out, (x, 0), (x, height - 1), color, 1)
+        _put_text(out, str(x), (x + 2, 14), color, scale=0.4)
+    for y in range(step, height, step):
+        cv2.line(out, (0, y), (width - 1, y), color, 1)
+        _put_text(out, str(y), (2, y - 3), color, scale=0.4)
+    return out
+
+
+def _put_text(image: np.ndarray, text: str, org: tuple[int, int], color, scale: float = 0.5,
+              center: bool = False) -> None:
+    """검은 테두리를 두른 글자. 밝은 배경에서도 읽히게 하려는 거예요. (한글은 그려지지 않아요)
+
+    center=True면 org가 글자의 가운데가 되게 그려요.
+    """
+    if center:
+        (w, h), _baseline = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 1)
+        org = (org[0] - w // 2, org[1] + h // 2)
+    cv2.putText(image, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), 3, cv2.LINE_AA)
+    cv2.putText(image, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
+
 
 # ---------- 구역 파일 해석 (잘못 그린 파일은 여기서 바로 알려 줘요) ----------
 
