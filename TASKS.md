@@ -81,7 +81,7 @@
 - [ ] M5-2 `eval/score.py` + `scripts/evaluate.py` → 평가 구간 점수 1회 계산 — 도구 완료(가짜 정답으로 테스트), 실제 점수 계산이 남음
 - [ ] M5-3 실패 사례 원인 분류 → docs/failure_cases.md
 - [ ] M5-4 그래프 (docs/05 8절) → results/figures/ — 도구(make_figures.py) 완료, 실제 결과로 그리기가 남음
-- [ ] M5-5 `app/dashboard.py`: 결과 영상 + 이벤트 목록 + 성능 차트 (저장된 결과만 읽음)
+- [ ] M5-5 `app/dashboard.py`: 결과 영상 + 이벤트 목록 + 성능 차트 (저장된 결과만 읽음) — 도구 완료(가짜 결과로 테스트), 실제 결과로 확인이 남음
 - [ ] M5-6 데모 GIF (흐림 처리)
 - [ ] M5-7 README 완성 (docs/09 1절 기준), 새 환경에서 실행 방법 따라 해 보기
 - [ ] M5-8 회고 docs/retrospective.md
