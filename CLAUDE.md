@@ -76,5 +76,6 @@ python scripts/run_experiment.py --config configs/experiments/B0.yaml  # 성능 
 python scripts/compare_consistency.py --a X0_baseline --b X0_batched      # X0 정합성 비교
 python scripts/profile_experiment.py --config configs/experiments/B0.yaml  # Profiler (GPU)
 python scripts/render_video.py --stream S01            # 결과 영상 (흐림 처리, data/renders/)
+python scripts/make_figures.py --throughput B0 X1 X2 --profiler B0 X1   # 보고용 그림 (results/figures/)
 streamlit run app/dashboard.py                         # 대시보드
 ```
