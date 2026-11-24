@@ -1,4 +1,4 @@
-# TASKS — RP_Plus 할 일
+# TASKS — RoadPush_Plus 할 일
 
 체크박스는 끝날 때마다 갱신해요. 각 마일스톤의 **완료 기준**을 만족해야 다음으로 넘어가요. 일정·우선순위는 docs/01_최종계획서.md.
 
@@ -8,7 +8,7 @@
 
 ## M0 준비 (제안 11/27, 2h)
 
-- [x] M0-1 개인 계정에 **private** 저장소 `RP_Plus` 생성, 이 문서 세트 커밋·push
+- [x] M0-1 개인 계정에 **private** 저장소 `RP_Plus` 생성, 이 문서 세트 커밋·push (2026-11-24 `RoadPush_Plus`로 이름 변경, D-015)
 - [x] M0-2 GitHub에서 LICENSE 추가 (AGPL-3.0)
 - [ ] M0-3 Windows NVIDIA 드라이버 최신화, WSL2 Ubuntu 24.04 설치, `.wslconfig` 메모리 24GB (docs/03 3.1) — WSL·`.wslconfig` 완료, 드라이버 최신 여부 확인만 남음 (현재 616.92)
 - [x] M0-4 WSL 안에 Python 3.12 가상환경, CUDA PyTorch + requirements 설치, `requirements.lock.txt` 저장 (docs/03 3.2)
@@ -19,7 +19,7 @@
 
 ## M1 데이터 확보 (제안 11/28~29, 8h)
 
-- [ ] M1-1 후보 8개 → 4개 선발 (docs/07 기준), docs/DATA.md 작성, 영상은 `~/work/RP_Plus/data/videos/`에 두고 Google Drive에 백업
+- [ ] M1-1 후보 8개 → 4개 선발 (docs/07 기준), docs/DATA.md 작성, 영상은 `~/work/RoadPush_Plus/data/videos/`에 두고 Google Drive에 백업
 - [ ] M1-2 `configs/streams.yaml` 작성: 사용 구간, 조정/평가 경계 (정답 만들기 전에)
 - [x] M1-3 `src/rp_plus/video.py`: 영상 정보 읽기(fps, 해상도, 길이), stride 계산, media_ts
 - [ ] M1-4 `scripts/make_tracklog.py`: RTX 4060에서 Stream별 추적 로그 + 분석 프레임 목록 저장 (docs/02 4.2) — 스크립트 완료(샘플 사진 영상으로 GPU 동작 확인), 실제 영상 4개 실행이 남음

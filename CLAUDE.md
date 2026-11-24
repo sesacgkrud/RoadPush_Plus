@@ -1,4 +1,4 @@
-# CLAUDE.md — RP_Plus 작업 지침
+# CLAUDE.md — RoadPush_Plus 작업 지침
 
 이 파일은 이 저장소에서 일하는 AI 코딩 도우미(Claude)가 매 세션 처음에 읽는 지침이에요. 사람(하경)도 같은 규칙을 따라요.
 
@@ -33,7 +33,7 @@
 
 ## 4. 코드 작성 원칙
 
-- 실행 환경: Windows 11 노트북의 **WSL2 Ubuntu**, 저장소는 `~/work/RP_Plus` (`/mnt/c` 아래 금지). GPU는 RTX 4060 Laptop 8GB, `device=0`.
+- 실행 환경: Windows 11 노트북의 **WSL2 Ubuntu**, 저장소는 `~/work/RoadPush_Plus` (`/mnt/c` 아래 금지). GPU는 RTX 4060 Laptop 8GB, `device=0`.
 
 - 언어: Python 3.12. 패키지 이름은 `rp_plus`, 코드는 `src/rp_plus/` 아래에 둬요.
 - 이벤트 엔진(`events.py`, `zones.py`)은 **GPU·Ultralytics에 의존하지 않는 순수 Python + numpy/OpenCV**로 만들어요. 추적 로그 CSV만 있으면 GPU 없이 돌아가야 해요.

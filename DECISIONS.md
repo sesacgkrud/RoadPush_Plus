@@ -15,7 +15,7 @@
 
 ## D-001 프로젝트 이름과 성격 (2026-11-16) · 상태: 결정
 - 배경: 팀 프로젝트 RoadPush가 공모전 심사 중. 교육 최종 프로젝트로 RoadPush 확장을 내려다가, 교육 제출은 다른 주제로 하기로 함.
-- 결정: 이름 `RP_Plus`, 패키지 `rp_plus`. 교육 과정에 제출하지 않는 **개인 포트폴리오 프로젝트**로 진행. 마감 없음.
+- 결정: 이름 `RP_Plus`, 패키지 `rp_plus` (이름은 D-015에서 `RoadPush_Plus`로 바꿈). 교육 과정에 제출하지 않는 **개인 포트폴리오 프로젝트**로 진행. 마감 없음.
 - 이유: 공모전과 교육 제출 사이의 중복·노출 우려를 없애고, RoadPush에서 못 한 AI 엔진 구현을 직접 해 보기 위해.
 
 ## D-002 팀 자산 미사용 (2026-11-16) · 상태: 결정
@@ -56,7 +56,7 @@
 - 배경: 개발 장비가 MSI Katana 17 (i7-13620H, RAM 32GB, RTX 4060 Laptop GPU 8GB, Windows 11)로 정해짐. D-004(Mac + Kaggle T4)를 대체.
 - 결정:
   - 개발과 보고용 성능 측정을 모두 이 노트북의 RTX 4060 한 장으로. 교육용 L4는 계속 쓰지 않음. Kaggle·Colab 무료 GPU는 노트북을 못 쓸 때 동작 확인용.
-  - OS는 **WSL2 Ubuntu 24.04**, 저장소와 영상은 WSL 홈(`~/work/RP_Plus`) 아래. `.wslconfig` memory=24GB.
+  - OS는 **WSL2 Ubuntu 24.04**, 저장소와 영상은 WSL 홈(`~/work/RoadPush_Plus`) 아래. `.wslconfig` memory=24GB.
   - 측정 조건 고정: 전원 어댑터 연결, MSI Center Extreme Performance, Windows 최고 성능, GPU 쓰는 앱 종료, 반복 사이 60초 쉬기, 클럭·온도·전력 기록.
   - X5 TensorRT FP16을 선택 → 권장으로 올림.
 - 이유:
@@ -155,3 +155,8 @@
   - 평가 구간(`--split eval`) 결과가 이미 있으면 덮어쓰지 않고 멈춤. `--overwrite`를 줘야 다시 계산.
   - 출력: `results/events/<split>_summary.csv`, `_matches.csv`(사건별 판정), `_c1.csv`, `_meta.json`.
 - 이유: 평가 구간 점수를 여러 번 보며 값을 고르는 실수를 도구 차원에서 한 번 더 막고, 사건별 판정 파일로 실패 사례 분석(M5-3)을 바로 시작할 수 있게 하려는 것.
+
+## D-015 저장소·프로젝트 이름을 RoadPush_Plus로 변경 (2026-11-24) · 상태: 결정
+- 배경: `RP_Plus`는 줄임말이라 저장소 첫 화면만 봐서는 RoadPush에서 출발한 프로젝트인지 알기 어려움.
+- 결정: GitHub 저장소 이름과 문서·화면의 프로젝트 이름을 `RoadPush_Plus`로 바꿈 (`github.com/sesacgkrud/RoadPush_Plus`). 작업 폴더는 `~/work/RoadPush_Plus`, 백업 폴더는 `RoadPush_Plus_backup/`. 파이썬 패키지 `rp_plus`와 환경 변수 `RP_PLUS_REPO`는 그대로 둠. `docs/logs/`의 지난 작업일지는 기록이라 고치지 않음.
+- 이유: 이름에서 RoadPush와의 관계가 바로 보이게 하려는 것. 패키지 이름까지 바꾸면 모든 import와 설치를 다시 해야 해서 이득에 비해 변경이 큼.

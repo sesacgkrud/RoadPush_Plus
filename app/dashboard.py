@@ -1,4 +1,4 @@
-"""RP_Plus 결과 대시보드 (Streamlit).
+"""RoadPush_Plus 결과 대시보드 (Streamlit).
 
     streamlit run app/dashboard.py
 
@@ -19,8 +19,8 @@ from rp_plus.dashboard_data import evidence_image, list_streams, load_bench, loa
 REPO = Path(os.environ.get("RP_PLUS_REPO") or Path(__file__).resolve().parents[1])
 NOT_YET = "측정 전"
 
-st.set_page_config(page_title="RP_Plus 결과", layout="wide")
-st.title("RP_Plus 결과")
+st.set_page_config(page_title="RoadPush_Plus 결과", layout="wide")
+st.title("RoadPush_Plus 결과")
 st.caption("다중 거리 영상의 보행안전 이벤트 · 저장된 결과 파일만 읽어서 보여 줘요")
 
 tab_events, tab_bench, tab_eval = st.tabs(["이벤트", "처리 성능", "품질 평가"])
